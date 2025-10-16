@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ca">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Mapa d'Àsia - Activitat d'arrossegar (Català)</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial; margin:0; padding:0; display:flex; height:100vh; }
+  .sidebar { width:320px; padding:16px; box-sizing:border-box; border-right:1px solid #ddd; overflow:auto; }
+  .mapwrap { flex:1; position:relative; background:#f6f6f8; display:flex; align-items:center; justify-content:center; }
+  .map { position:relative; max-width:100%; max-height:100%; }
+  #mapImage { width:100%; height:auto; display:block; max-width:1200px; border:1px solid #ccc; }
+  h1 { font-size:18px; margin:0 0 8px 0; }
+  p.small { font-size:13px; color:#555; margin-top:4px; }
+  .items { display:flex; flex-direction:column; gap:6px; margin-top:12px; }
+  .label { padding:8px 10px; background:white; border:1px solid #bbb; border-radius:6px; cursor:grab; user-select:none; }
+  .label.dragging { opacity:0.6; transform:scale(0.98); }
+  .controls { margin-top:12px; display:flex; gap:8px; flex-wrap:wrap; }
+  button { padding:8px 10px; border-radius:6px; border:1px solid #888; background:white; cursor:pointer; }
+  .dropzone { position:absolute; border:2px dashed rgba(0,0,0,0.12); border-radius:6px; min-width:40px; min-height:24px; display:flex; align-items:center; justify-content:center; pointer-events: none; }
+  .dropzone.has { border-style:solid; background: rgba(255,255,255,0.6); }
+  .placed { position:absolute; transform:translate(-50%,-50%); padding:6px 8px; background: rgba(255,255,255,0.9); border:1px solid #999; border-radius:6px; pointer-events:none; font-size:12px; }
+  #feedback { margin-top:10px; font-weight:600; }
+  /* Scrollbar small */
+  .sidebar::-webkit-scrollbar { width:8px; height:8px; }
+  .sidebar::-webkit-scrollbar-thumb { background:#ddd; border-radius:8px; }
+  /* Responsive note */
+  @media(max-width:900px){ body{flex-direction:column} .sidebar{width:100%; border-right:none; border-bottom:1px solid #ddd} .mapwrap{height:60vh} }
+</style>
+</head>
+<body>
+  <aside class="sidebar">
+    <h1>Activitat: Ubica els llocs d'Àsia (Català)</h1>
+    <p class="small">Arrossega cada etiqueta al lloc correcte del mapa. Aquest fitxer és autoindexable i pots obrir-lo al navegador. Si vols un enllaç públic, segueix les instruccions al final per pujar-lo a GitHub Pages o Netlify.</p>
+
+    <div style="margin-top:10px;">
+      <strong>Instruccions ràpides:</strong>
+      <ol style="padding-left:18px; margin:6px 0 0 0;">
+        <li>Substitueix el fitxer <code>asia-map.png</code> per un mapa mut d'Àsia a la mateixa carpeta que aquest .html.</li>
+        <li>Arrossega cada nom sobre el mapa. Pots moure'ls o fer clic a "Reinicia".</li>
+        <li>Pulsa "Comprova" per veure l'encert. També pots ajustar posicions de les zones en el codi CSS si cal.</li>
+      </ol>
+    </div>
+
+    <div class="items" id="labels">
+      <!-- Labels will be injected by script -->
+    </div>
+
+    <div class="controls">
+      <button id="checkBtn">Comprova</button>
+      <button id="resetBtn">Reinicia</button>
+      <button id="showAnswersBtn">Mostra respostes</button>
+    </div>
+
+    <div id="feedback"></div>
+
+    <hr style="margin:12px 0 8px 0;">
+    <div style="font-size:13px;">
+      <strong>Com obtenir un enllaç públic:</strong>
+      <ol style="padding-left:18px;">
+        <li>Opció fàcil: puja aquest fitxer i la imatge <code>asia-map.png</code> a un repositori a <strong>GitHub</strong> i activa <em>GitHub Pages</em> (branques: main / carpeta: root). Rebràs una URL pública.</li>
+        <li>Alternativa: puja els fitxers a <strong>Netlify</strong> (arrossega la carpeta) — Netlify et donarà també una URL.</li>
+      </ol>
+    </div>
+  </aside>
+
+  <main class="mapwrap">
+    <div class="map" id="mapArea">
+      <!-- Replace 'asia-map.png' with your own mapa mut. Keep name or edit src accordingly. -->
+      <img id="mapImage" src="asia-map.png" alt="Mapa mut d'Àsia (substitueix asia-map.png)" />
+      <!-- Drop zones (positions are in percentages: left, top) -->
+      <!-- The positions below are approximate and may need adjustment segons el mapa que utilitzis. -->
+      <div class="dropzone" data-id="peninsula_arabia" style="left:22%; top:62%; width:110px; height:60px;"> </div>
+      <div class="dropzone" data-id="peninsula_hindusta" style="left:51%; top:72%; width:120px; height:70px;"> </div>
+      <div class="dropzone" data-id="peninsula_indoxina" style="left:69%; top:70%; width:140px; height:90px;"> </div>
+      <div class="dropzone" data-id="peninsula_corea" style="left:86%; top:44%; width:70px; height:120px;"> </div>
+
+      <div class="dropzone" data-id="mar_roig" style="left:28%; top:58%; width:90px; height:60px;"></div>
+      <div class="dropzone" data-id="mar_negre" style="left:28%; top:34%; width:120px; height:60px;"></div>
+      <div class="dropzone" data-id="mar_xina_meridional" style="left:78%; top:76%; width:180px; height:100px;"></div>
+      <div class="dropzone" data-id="mar_japo" style="left:91%; top:36%; width:120px; height:120px;"></div>
+      <div class="dropzone" data-id="mar_bering" style="left:96%; top:7%; width:120px; height:80px;"></div>
+
+      <div class="dropzone" data-id="estret_bering" style="left:97%; top:9%; width:60px; height:50px;"></div>
+      <div class="dropzone" data-id="cap_com_morin" style="left:97%; top:12%; width:60px; height:40px;"></div>
+
+      <div class="dropzone" data-id="golf_bengala" style="left:52%; top:78%; width:160px; height:90px;"></div>
+      <div class="dropzone" data-id="golf_persic" style="left:30%; top:62%; width:120px; height:80px;"></div>
+
+      <div class="dropzone" data-id="arxipelag_japo" style="left:94%; top:34%; width:120px; height:140px;"></div>
+      <div class="dropzone" data-id="sri_lanka" style="left:52%; top:84%; width:40px; height:40px;"></div>
+      <div class="dropzone" data-id="arxipelag_filipines" style="left:84%; top:76%; width:140px; height:130px;"></div>
+      <div class="dropzone" data-id="borneo" style="left:78%; top:86%; width:120px; height:60px;"></div>
+
+      <div class="dropzone" data-id="desert_arabia" style="left:24%; top:58%; width:100px; height:100px;"></div>
+      <div class="dropzone" data-id="desert_gobi" style="left:60%; top:30%; width:160px; height:100px;"></div>
+
+      <div class="dropzone" data-id="urals" style="left:40%; top:20%; width:140px; height:220px;"></div>
+      <div class="dropzone" data-id="himalaia" style="left:58%; top:56%; width:240px; height:80px;"></div>
+      <div class="dropzone" data-id="everest" style="left:60%; top:56%; width:30px; height:30px;"></div>
+      <div class="dropzone" data-id="hindu_kush" style="left:46%; top:56%; width:120px; height:80px;"></div>
+
+      <div class="dropzone" data-id="altipla_decan" style="left:50%; top:78%; width:140px; height:90px;"></div>
+      <div class="dropzone" data-id="gran_plana_xinesa" style="left:68%; top:48%; width:260px; height:160px;"></div>
+      <div class="dropzone" data-id="altipla_siberia" style="left:48%; top:10%; width:320px; height:140px;"></div>
+
+      <div class="dropzone" data-id="riu_indus" style="left:45%; top:64%; width:120px; height:60px;"></div>
+      <div class="dropzone" data-id="iang_tse" style="left:71%; top:54%; width:180px; height:60px;"></div>
+      <div class="dropzone" data-id="tigris" style="left:37%; top:61%; width:120px; height:60px;"></div>
+      <div class="dropzone" data-id="riu_eufrates" style="left:35%; top:60%; width:120px; height:60px;"></div>
+      <div class="dropzone" data-id="llac_baikal" style="left:54%; top:24%; width:80px; height:60px;"></div>
+      <div class="dropzone" data-id="riu_huang_he" style="left:72%; top:46%; width:140px; height:60px;"></div>
+      <div class="dropzone" data-id="riu_ganges" style="left:54%; top:74%; width:140px; height:60px;"></div>
+    </div>
+  </main>
+
+<script>
+// All labels to include (in Català) with matching data-id keys
+const labels = [
+  ["Península d'Aràbia","peninsula_arabia"],
+  ["Península de l'Hindustà","peninsula_hindusta"],
+  ["Península d'Indoxina","peninsula_indoxina"],
+  ["Península de Corea","peninsula_corea"],
+  ["Mar Roig","mar_roig"],
+  ["Mar Negre","mar_negre"],
+  ["Mar de la Xina Meridional","mar_xina_meridional"],
+  ["Mar del Japó","mar_japo"],
+  ["Mar de Bering","mar_bering"],
+  ["Estret de Bering","estret_bering"],
+  ["Cap Com Morin","cap_com_morin"],
+  ["Golf de Bengala","golf_bengala"],
+  ["Golf Pèrsic","golf_persic"],
+  ["Arxipèlag del Japó","arxipelag_japo"],
+  ["Sri Lanka","sri_lanka"],
+  ["Arxipèlag de Filipines","arxipelag_filipines"],
+  ["Borneo","borneo"],
+  ["Desert d'Aràbia","desert_arabia"],
+  ["Desert del Gobi","desert_gobi"],
+  ["Serralada dels Urals","urals"],
+  ["Himàlaia","himalaia"],
+  ["Everest","everest"],
+  ["Hindu Kush","hindu_kush"],
+  ["Altiplà del Decan","altipla_decan"],
+  ["Gran Plana Xinesa","gran_plana_xinesa"],
+  ["Altiplà de Sibèria Central","altipla_siberia"],
+  ["Riu Indus","riu_indus"],
+  ["Iang-Tsé","iang_tse"],
+  ["Tigris","tigris"],
+  ["Llac Baikal","llac_baikal"],
+  ["Eufrates","riu_eufrates"],
+  ["Huang He","riu_huang_he"],
+  ["Ganges","riu_ganges"]
+];
+
+// Render labels in sidebar
+const labelsDiv = document.getElementById('labels');
+labels.forEach(([text,id])=>{
+  const div = document.createElement('div');
+  div.className = 'label';
+  div.draggable = true;
+  div.dataset.id = id;
+  div.textContent = text;
+  labelsDiv.appendChild(div);
+});
+
+// Drag & Drop logic
+let dragged = null;
+document.addEventListener('dragstart', function(e){
+  if(e.target.classList.contains('label')){
+    dragged = e.target;
+    e.dataTransfer.setData('text/plain', e.target.dataset.id);
+    setTimeout(()=> e.target.classList.add('dragging'), 10);
+  }
+});
+document.addEventListener('dragend', function(e){
+  if(e.target.classList.contains('label')){
+    e.target.classList.remove('dragging');
+    dragged = null;
+  }
+});
+
+// Allow drops on the map area
+const mapArea = document.getElementById('mapArea');
+mapArea.addEventListener('dragover', function(e){
+  e.preventDefault();
+});
+mapArea.addEventListener('drop', function(e){
+  e.preventDefault();
+  const id = e.dataTransfer.getData('text/plain');
+  const labelText = labels.find(l=>l[1]===id)[0];
+  // find the dropzone nearest to drop point
+  const x = e.offsetX;
+  const y = e.offsetY;
+  const zones = Array.from(mapArea.querySelectorAll('.dropzone'));
+  // compute distance to zone centers
+  let nearest = null;
+  let minDist = Infinity;
+  zones.forEach(z=>{
+    const rect = z.getBoundingClientRect();
+    const parentRect = mapArea.getBoundingClientRect();
+    const zx = rect.left - parentRect.left + rect.width/2;
+    const zy = rect.top - parentRect.top + rect.height/2;
+    const dx = zx - x;
+    const dy = zy - y;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    if(dist < minDist){ minDist = dist; nearest = z; }
+  });
+  if(nearest){
+    // place label visually at the zone center
+    // remove existing placed label for this item if any
+    const existing = mapArea.querySelector('.placed[data-id="'+id+'"]');
+    if(existing) existing.remove();
+    const span = document.createElement('div');
+    span.className = 'placed';
+    span.dataset.id = id;
+    span.textContent = labelText;
+    // position at dropzone center (use percentages)
+    const parentRect = mapArea.getBoundingClientRect();
+    const zRect = nearest.getBoundingClientRect();
+    const left = ((zRect.left - parentRect.left) + zRect.width/2) / parentRect.width * 100;
+    const top = ((zRect.top - parentRect.top) + zRect.height/2) / parentRect.height * 100;
+    span.style.left = left + '%';
+    span.style.top = top + '%';
+    mapArea.appendChild(span);
+    // mark zone as occupied
+    nearest.classList.add('has');
+    nearest.dataset.has = id;
+  }
+});
+
+// Check answers
+document.getElementById('checkBtn').addEventListener('click', function(){
+  const feedback = document.getElementById('feedback');
+  const zones = Array.from(mapArea.querySelectorAll('.dropzone'));
+  let correct = 0;
+  let total = labels.length;
+  zones.forEach(z=>{
+    const expected = z.dataset.id;
+    const placedId = z.dataset.has || null;
+    if(placedId){
+      if(placedId === expected) correct++;
+      // visually mark zone
+      z.style.borderColor = (placedId === expected) ? 'green' : 'red';
+    } else {
+      z.style.borderColor = '#bbb';
+    }
+  });
+  feedback.textContent = `Has encertat ${correct} de ${total}.`;
+});
+
+// Reset
+document.getElementById('resetBtn').addEventListener('click', function(){
+  // remove all placed
+  const placed = Array.from(mapArea.querySelectorAll('.placed'));
+  placed.forEach(p=>p.remove());
+  const zones = Array.from(mapArea.querySelectorAll('.dropzone'));
+  zones.forEach(z=>{
+    delete z.dataset.has;
+    z.classList.remove('has');
+    z.style.borderColor = 'rgba(0,0,0,0.12)';
+  });
+  document.getElementById('feedback').textContent = '';
+});
+
+// Show answers: place each label into its correct zone
+document.getElementById('showAnswersBtn').addEventListener('click', function(){
+  const mapRect = mapArea.getBoundingClientRect();
+  const zones = Array.from(mapArea.querySelectorAll('.dropzone'));
+  // clear existing
+  Array.from(mapArea.querySelectorAll('.placed')).forEach(el=>el.remove());
+  zones.forEach(z=>{
+    const id = z.dataset.id;
+    const labelText = labels.find(l=>l[1]===id)[0];
+    const span = document.createElement('div');
+    span.className = 'placed';
+    span.dataset.id = id;
+    span.textContent = labelText;
+    // compute center percent
+    const parentRect = mapArea.getBoundingClientRect();
+    const zRect = z.getBoundingClientRect();
+    const left = ((zRect.left - parentRect.left) + zRect.width/2) / parentRect.width * 100;
+    const top = ((zRect.top - parentRect.top) + zRect.height/2) / parentRect.height * 100;
+    span.style.left = left + '%';
+    span.style.top = top + '%';
+    mapArea.appendChild(span);
+    z.classList.add('has');
+    z.dataset.has = id;
+    z.style.borderColor = 'green';
+  });
+  document.getElementById('feedback').textContent = 'Mostrant respostes — comprova i ajusta si cal.';
+});
+</script>
+</body>
+</html>
